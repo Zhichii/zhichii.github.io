@@ -24,9 +24,9 @@ summaryLength = 80
 
 [params]
   author = "山邱HillQiu"
-  description = "山邱HillQiu 的个人网站：日志、想法，以及一些自己做的东西。"
+  description = "山邱HillQiu 的个人网站"
   # 首页一句话介绍
-  tagline = "一个中学生的自留地：写代码、做启动器、偶尔写点东西。"
+  tagline = "本来不知道为什么用 Docusaurus 当个人网站的，现在换 Hugo 了。"
   since = 2011
   # 站点左上角的图标 + 浏览器标签图标
   logo = "favicon.png"

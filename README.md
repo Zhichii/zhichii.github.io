@@ -59,6 +59,7 @@ layouts/             模板，没有用主题
   _shortcodes/       {{< projects >}} 这类 Markdown 内嵌组件
 assets/css/main.css  全部样式（一个文件，约 400 行）
 static/              原样复制的文件（favicon 等）
+  fonts/             内置字体（woff2，见下面“字体”）
 ```
 
 ## 要改的地方
@@ -80,6 +81,12 @@ static/              原样复制的文件（favicon 等）
   和 `specific` 的标题匹配是两回事，别混。迁移过来的 4 篇旧文章就是这样接回去的。
 
   两个不同栏目的文章如果 slug 撞名，也可以用 `giscusTerm` 区分（配合 `specific`）。
+- **字体**：右上角“字体”按钮在 系统 / 宋体（Noto Serif）/ 黑体（Noto Sans）/
+  像素（Unifont）之间循环，选择存在 localStorage。内置字体在 `static/fonts/`，
+  由 `@font-face` 引入，对应的 CSS 变量是 `--font-reading` 和 `--font-code`。
+  Noto 只收了 GB2312 一级字 + 站内用到的字（每个字重约 600–780K），生僻字会回退到
+  系统字体；代码块在系统模式用设备等宽字体，Noto 模式用 JetBrains Mono，
+  Unifont 模式整页包括代码都用点阵字体。
 - **作品列表**：`data/projects.yaml`。
 - **导航**：`hugo.toml` 的 `[[menus.main]]`。
 - **配色**：`assets/css/main.css` 顶部的 CSS 变量。

@@ -16,31 +16,106 @@
       const btn = document.getElementById('theme-toggle');
       if (!btn) return;
       const label = btn.querySelector('.theme-label');
+      const media = matchMedia('(prefers-color-scheme: dark)');
+
+      const names = { auto: '自动', light: '亮', dark: '暗' };
 
       const resolved = (mode) =>
         mode === 'light' || mode === 'dark'
           ? mode
-          : matchMedia('(prefers-color-scheme: dark)').matches
+          : media.matches
             ? 'dark'
             : 'light';
 
-      const paint = (mode) => {
+      // 三态循环：自动 → 与系统相反的一档 → 系统那一档 → 自动。
+      // 第一次点击一定翻转配色，第二次翻回系统配色，第三次回到跟随系统。
+      const nextMode = (mode) => {
+        const sys = resolved('auto');
         if (mode === 'light' || mode === 'dark') {
-          root.dataset.theme = mode;
-        } else {
-          delete root.dataset.theme;
+          return mode === sys ? 'auto' : sys;
         }
-        label.textContent = mode === 'dark' ? '亮' : mode === 'light' ? '暗' : '自动';
-        btn.setAttribute('aria-label', '切换到' + (resolved(mode) === 'dark' ? '亮色' : '暗色'));
+        return sys === 'dark' ? 'light' : 'dark';
+      };
+
+      const paint = (mode) => {
+        const m = mode === 'light' || mode === 'dark' ? mode : 'auto';
+        if (m === 'auto') {
+          delete root.dataset.theme;
+        } else {
+          root.dataset.theme = m;
+        }
+        const target = nextMode(m);
+        label.textContent = names[m];
+        btn.setAttribute(
+          'aria-label',
+          '当前主题：' + names[m] + '，点击切换到' + (target === 'auto' ? '自动' : names[target] + '色')
+        );
+      };
+
+      const store = (mode) => {
+        try {
+          if (mode === 'auto') localStorage.removeItem('theme');
+          else localStorage.setItem('theme', mode);
+        } catch (e) {}
       };
 
       paint(localStorage.getItem('theme'));
 
       btn.addEventListener('click', () => {
-        const next = resolved(root.dataset.theme) === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem('theme', next); } catch (e) {}
+        const next = nextMode(root.dataset.theme || 'auto');
+        store(next);
         paint(next);
         document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+
+      // 自动模式下跟随系统切换；手动模式不受影响，只刷新按钮提示
+      media.addEventListener('change', () => {
+        const current = root.dataset.theme || 'auto';
+        paint(current);
+        if (current === 'auto') {
+          document.dispatchEvent(new CustomEvent('themechange', { detail: 'auto' }));
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const btn = document.getElementById('font-toggle');
+      if (!btn) return;
+      const label = btn.querySelector('.font-label');
+
+      // 顺序：设备 → Noto Serif → Noto Sans → Unifont
+      const order = ['device', 'serif', 'sans', 'unifont'];
+      const short = { device: '系统', serif: '宋体', sans: '黑体', unifont: '像素' };
+      const full = {
+        device: '设备字体',
+        serif: 'Noto Serif（思源宋体）',
+        sans: 'Noto Sans（思源黑体）',
+        unifont: 'Unifont（点阵字体）'
+      };
+
+      const paint = (mode) => {
+        const m = order.includes(mode) ? mode : 'device';
+        if (m === 'device') delete root.dataset.font;
+        else root.dataset.font = m;
+        const next = order[(order.indexOf(m) + 1) % order.length];
+        label.textContent = short[m];
+        btn.title = '字体：' + full[m];
+        btn.setAttribute('aria-label', '当前字体：' + full[m] + '，点击切换到' + full[next]);
+      };
+
+      paint(localStorage.getItem('font'));
+
+      btn.addEventListener('click', () => {
+        const current = root.dataset.font || 'device';
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        try {
+          if (next === 'device') localStorage.removeItem('font');
+          else localStorage.setItem('font', next);
+        } catch (e) {}
+        paint(next);
       });
     })();
   </script>

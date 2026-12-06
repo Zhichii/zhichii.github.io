@@ -30,6 +30,8 @@
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        var f = localStorage.getItem('font');
+        if (f === 'serif' || f === 'sans' || f === 'unifont') document.documentElement.dataset.font = f;
       } catch (e) {}
     })();
   </script>

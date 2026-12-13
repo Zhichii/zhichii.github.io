@@ -4,7 +4,8 @@
    --------------------------------------------------------------- */
 
 /* 内置字体（static/fonts/）。Noto 只收了 GB2312 一级字 + 站内用到的字，
-   生僻字会回退到系统字体；Unifont 是 16px 设计的点阵字体。 */
+   链尾接 Unifont：Noto 缺的字落到点阵字体，不会再掉回系统字体。
+   Unifont 是 16px 设计的点阵字体，收的是完整字形。 */
 @font-face {
   font-family: "Noto Serif Web";
   src: url("/fonts/noto-serif-sc-400.woff2") format("woff2");
@@ -40,12 +41,24 @@
   font-style: normal;
   font-display: swap;
 }
+/* Unifont 18.0.02 完整点阵字体（Plane 0，约 890K）。
+   ?v= 是缓存钥匙：文件名不变，不加的话回访用户会一直用旧版本。 */
 @font-face {
   font-family: "Unifont Web";
-  src: url("/fonts/unifont-400.woff2") format("woff2");
+  src: url("/fonts/unifont-400.woff2?v=18.0.02") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+}
+/* Unifont Upper：BMP 之外的字（U+10000 起，含 emoji 和 CJK 扩展区）的兜底。
+   unicode-range 限定成非 BMP，页面里不出现这些字符就不会去下载这 775K。 */
+@font-face {
+  font-family: "Unifont Upper Web";
+  src: url("/fonts/unifont-upper-400.woff2?v=18.0.02") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+10000-10FFFF;
 }
 
 :root {
@@ -68,21 +81,15 @@
   --accent-soft: light-dark(#f6e9e7, #2b1d1c);
   --code-bg: light-dark(#f7f7f4, #191918);
 
-  /* 正文字体：优先用系统里装的衬线字体，最后落到 Noto Serif CJK SC / 通用衬线。
-     前两个是个人偏好（Anthropic Serif Web、OPPO Serif SC），
-     后三个是跨平台兜底（macOS 宋体、Windows 宋体、思源宋体）。*/
-  --font-serif: "Anthropic Serif Web", "OPPO Serif SC", "Noto Serif CJK SC",
-    "Noto Serif SC", "Noto Serif CJK","Source Han Serif SC", "Songti SC", "SimSun", Georgia,
-    "Times New Roman", serif;
-  /* 无衬线栈：备用，暂时不用它 */
-  --font-sans: "Anthropic Sans Web", "OPPO Sans 4.0", -apple-system,
-    "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "Anthropic Mono Web", ui-monospace, SFMono-Regular, Menlo,
-    Consolas, "Liberation Mono", monospace;
+  /* 默认字体：黑体（Noto Sans 子集），系统里没有的字落到点阵 Unifont。
+     右上角“字体”按钮会按 [data-font] 覆盖下面这两个变量，
+     没有 data-font 时就是这里，等于“黑体”档。 */
+  --font-sans: "Noto Sans Web",
+               "Unifont Web", "Unifont Upper Web";
+  --font-mono: "JetBrains Mono Web", "Noto Sans Web",
+               "Unifont Web", "Unifont Upper Web";
 
-  /* 阅读字体和代码字体，默认都用设备自带的；右上角“字体”按钮会按
-     [data-font] 覆盖下面这两个变量。 */
-  --font-reading: var(--font-serif);
+  --font-reading: var(--font-sans);
   --font-code: var(--font-mono);
 
   --width: 44rem;
@@ -91,28 +98,19 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-/* ---------- 字体选项（默认：设备字体） ---------- */
+/* ---------- 字体选项（默认：黑体，不加 data-font） ---------- */
 
 :root[data-font="serif"] {
-  --font-reading: "Noto Serif Web", "Noto Serif CJK SC", "Noto Serif SC",
-    "Source Han Serif SC", "Songti SC", SimSun, serif;
-  /* 代码里夹的中文跟着阅读字体走，免得掉到系统衬线体 */
-  --font-code: "JetBrains Mono Web", "Noto Serif Web", ui-monospace,
-    SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-:root[data-font="sans"] {
-  --font-reading: "Noto Sans Web", "Noto Sans CJK SC", "Noto Sans SC",
-    "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-code: "JetBrains Mono Web", "Noto Sans Web", ui-monospace,
-    SFMono-Regular, Menlo, Consolas, monospace;
+  --font-reading: "Noto Serif Web",
+                  "Unifont Web", "Unifont Upper Web";
+  /* TODO: 到时候去找一个衬线等宽英文字体，现在中英文暂时都用无衬线 */
+  --font-code: "JetBrains Mono Web", "Noto Sans Web",
+               "Unifont Web", "Unifont Upper Web";
 }
 
 :root[data-font="unifont"] {
-  --font-reading: "Unifont Web", Unifont, monospace;
-  --font-code: "Unifont Web", Unifont, monospace;
-  /* 点阵字体不开合成粗体，糊边比“没加粗”更难看 */
-  font-synthesis-weight: none;
+  --font-reading: "Unifont Web", "Unifont Upper Web";
+  --font-code: "Unifont Web", "Unifont Upper Web";
 }
 
 *,

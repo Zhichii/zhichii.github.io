@@ -81,12 +81,25 @@ static/              原样复制的文件（favicon 等）
   和 `specific` 的标题匹配是两回事，别混。迁移过来的 4 篇旧文章就是这样接回去的。
 
   两个不同栏目的文章如果 slug 撞名，也可以用 `giscusTerm` 区分（配合 `specific`）。
-- **字体**：右上角“字体”按钮在 系统 / 宋体（Noto Serif）/ 黑体（Noto Sans）/
-  像素（Unifont）之间循环，选择存在 localStorage。内置字体在 `static/fonts/`，
-  由 `@font-face` 引入，对应的 CSS 变量是 `--font-reading` 和 `--font-code`。
-  Noto 只收了 GB2312 一级字 + 站内用到的字（每个字重约 600–780K），生僻字会回退到
-  系统字体；代码块在系统模式用设备等宽字体，Noto 模式用 JetBrains Mono，
-  Unifont 模式整页包括代码都用点阵字体。
+- **字体**：右上角“字体”按钮在 黑体（默认，Noto Sans）/ 宋体（Noto Serif）/
+  像素（Unifont）之间循环，选择存在 localStorage。没有 `data-font` 属性就是黑体，
+  内置字体在 `static/fonts/`，由 `@font-face` 引入，对应的 CSS 变量是
+  `--font-reading` 和 `--font-code`。Noto 只收了 GB2312 一级字 + 站内用到的字
+  （每个字重约 600–780K），Noto 里没有的字会落到 Unifont（点阵）；代码默认用
+  JetBrains Mono，Unifont 模式整页包括代码都用点阵字体。
+
+  Unifont 是 [GNU Unifont](https://unifoundry.com/unifont/) 18.0.02 的完整字形，
+  两个 woff2：
+
+  - `unifont-400.woff2`：Plane 0（BMP，含全部 CJK 基本区），约 890K
+  - `unifont-upper-400.woff2`：Unifont Upper（Plane 1–3：emoji、CJK 扩展区），约 775K
+
+  Upper 是兜底字体，`unicode-range` 限定 U+10000 以上，页面里没有非 BMP 字符
+  就不会下载它。两个文件的 `url()` 都带 `?v=18.0.02` 做缓存钥匙，升级版本时
+  改数字，文件名不用动。换新版本的做法：把 GNU 的 `unifont-x.y.zz.otf` 和
+  `unifont_upper-x.y.zz.otf` 用 fontTools 转成 woff2（`TTFont(otf).save(woff2)`
+  并把 `flavor` 设为 `woff2`）覆盖这两个文件，再改 `?v=` 和上面的版本号。
+
 - **作品列表**：`data/projects.yaml`。
 - **导航**：`hugo.toml` 的 `[[menus.main]]`。
 - **配色**：`assets/css/main.css` 顶部的 CSS 变量。

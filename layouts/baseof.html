@@ -86,19 +86,18 @@
       if (!btn) return;
       const label = btn.querySelector('.font-label');
 
-      // 顺序：设备 → Noto Serif → Noto Sans → Unifont
-      const order = ['device', 'serif', 'sans', 'unifont'];
-      const short = { device: '系统', serif: '宋体', sans: '黑体', unifont: '像素' };
+      // 顺序：黑体（默认） → Noto Serif → Unifont
+      const order = ['sans', 'serif', 'unifont'];
+      const short = { sans: '黑体', serif: '宋体', unifont: '像素' };
       const full = {
-        device: '设备字体',
-        serif: 'Noto Serif（思源宋体）',
         sans: 'Noto Sans（思源黑体）',
+        serif: 'Noto Serif（思源宋体）',
         unifont: 'Unifont（点阵字体）'
       };
 
       const paint = (mode) => {
-        const m = order.includes(mode) ? mode : 'device';
-        if (m === 'device') delete root.dataset.font;
+        const m = order.includes(mode) ? mode : 'sans';
+        if (m === 'sans') delete root.dataset.font;
         else root.dataset.font = m;
         const next = order[(order.indexOf(m) + 1) % order.length];
         label.textContent = short[m];
@@ -109,10 +108,10 @@
       paint(localStorage.getItem('font'));
 
       btn.addEventListener('click', () => {
-        const current = root.dataset.font || 'device';
+        const current = root.dataset.font || 'sans';
         const next = order[(order.indexOf(current) + 1) % order.length];
         try {
-          if (next === 'device') localStorage.removeItem('font');
+          if (next === 'sans') localStorage.removeItem('font');
           else localStorage.setItem('font', next);
         } catch (e) {}
         paint(next);

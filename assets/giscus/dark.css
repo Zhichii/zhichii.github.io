@@ -35,16 +35,7 @@ main {
   --color-btn-primary-hover-border: #f09a94;
 }
 
-/* ---------- 字体：跟站点对齐 ---------- */
-body,
-.markdown-body,
-.gsc-comment-content,
-.gsc-reply-content {
-  font-family: "Anthropic Serif Web", "OPPO Serif SC", "Noto Serif CJK SC",
-    "Noto Serif SC", serif !important;
-}
-
-/* 按钮和输入框默认不继承字体，这里显式继承，跟正文同样走衬线 */
+/* 按钮和输入框默认不继承字体，这里显式继承 */
 button,
 input,
 textarea,

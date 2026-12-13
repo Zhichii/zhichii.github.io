@@ -115,6 +115,7 @@
           else localStorage.setItem('font', next);
         } catch (e) {}
         paint(next);
+        document.dispatchEvent(new CustomEvent('fontchange', { detail: next }));
       });
     })();
   </script>

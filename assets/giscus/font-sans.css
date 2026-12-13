@@ -1,0 +1,18 @@
+/* 黑体（站点默认）：和 main.css 里 --font-reading / --font-code 一致 */
+body,
+.markdown-body,
+.gsc-comment-content,
+.gsc-reply-content {
+  font-family: "Noto Sans Web", "Unifont Web", "Unifont Upper Web",
+    "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    sans-serif !important;
+}
+
+pre,
+code,
+kbd,
+samp {
+  font-family: "JetBrains Mono Web", "Noto Sans Web", "Unifont Web",
+    "Unifont Upper Web", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace !important;
+}

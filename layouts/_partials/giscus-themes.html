@@ -1,0 +1,32 @@
+{{- /* 生成 3 种字体 × 2 种配色 = 6 份 giscus 主题 CSS。
+       giscus 的 iframe 是跨域文档，父页面的 @font-face 传不进去，
+       所以切字体只能靠 postMessage 换一份主题 CSS。
+       源文件都在 assets/giscus/：
+         light.css / dark.css   只有配色和按钮继承
+         font-faces.css         @font-face
+         font-sans/serif/unifont.css  各自的字体栈
+       拼接后 fingerprint，文件名带内容哈希，改字体/配色不用手动清缓存。 */ -}}
+{{- $fonts := slice "sans" "serif" "unifont" -}}
+{{- $faces := resources.Get "giscus/font-faces.css" -}}
+{{- if not $faces -}}
+  {{- errorf "giscus: 缺少 assets/giscus/font-faces.css" -}}
+{{- end -}}
+{{- $themes := dict -}}
+{{- range $color := slice "light" "dark" -}}
+  {{- $base := resources.Get (printf "giscus/%s.css" $color) -}}
+  {{- if not $base -}}
+    {{- errorf "giscus: 缺少 assets/giscus/%s.css" $color -}}
+  {{- end -}}
+  {{- $modes := dict -}}
+  {{- range $font := $fonts -}}
+    {{- $stack := resources.Get (printf "giscus/font-%s.css" $font) -}}
+    {{- if not $stack -}}
+      {{- errorf "giscus: 缺少 assets/giscus/font-%s.css" $font -}}
+    {{- end -}}
+    {{- $css := printf "%s\n%s\n%s" $base.Content $faces.Content $stack.Content -}}
+    {{- $res := resources.FromString (printf "giscus/%s-%s.css" $color $font) $css | fingerprint -}}
+    {{- $modes = merge $modes (dict $font $res.RelPermalink) -}}
+  {{- end -}}
+  {{- $themes = merge $themes (dict $color $modes) -}}
+{{- end -}}
+{{- return $themes -}}

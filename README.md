@@ -58,6 +58,7 @@ layouts/             模板，没有用主题
   _partials/         头尾、卡片、giscus 等片段
   _shortcodes/       {{< projects >}} 这类 Markdown 内嵌组件
 assets/css/main.css  全部样式（一个文件，约 400 行）
+assets/giscus/       giscus 主题：light/dark 配色 + 三套字体片段，构建时拼成 6 份
 static/              原样复制的文件（favicon 等）
   fonts/             内置字体（woff2，见下面“字体”）
 ```
@@ -99,6 +100,14 @@ static/              原样复制的文件（favicon 等）
   改数字，文件名不用动。换新版本的做法：把 GNU 的 `unifont-x.y.zz.otf` 和
   `unifont_upper-x.y.zz.otf` 用 fontTools 转成 woff2（`TTFont(otf).save(woff2)`
   并把 `flavor` 设为 `woff2`）覆盖这两个文件，再改 `?v=` 和上面的版本号。
+
+  评论区是 giscus 的跨域 iframe，父页面的 `@font-face` 传不进去，所以字体靠
+  换主题 CSS 实现：`assets/giscus/` 下有配色（`light.css` / `dark.css`）、
+  `@font-face`（`font-faces.css`）和三套字体栈（`font-sans/serif/unifont.css`），
+  由 `layouts/_partials/giscus-themes.html` 拼成 3 字体 × 2 配色 = 6 份，
+  fingerprint 后带哈希。切换深浅色或字体档时，`giscus.html` 用 postMessage
+  的 `setConfig` 把新主题推给 iframe，所以评论区会跟着字体模式一起变。
+  本地 http 预览会退回 giscus 官方主题（自定义主题必须是 https），看不到效果。
 
 - **作品列表**：`data/projects.yaml`。
 - **导航**：`hugo.toml` 的 `[[menus.main]]`。

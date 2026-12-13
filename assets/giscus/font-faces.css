@@ -1,0 +1,55 @@
+/* giscus 的 @font-face：iframe 是 giscus.app 的跨域文档，父页面的字体声明
+   进不去，所以主题 CSS 里自带一份。字体从站点域名加载（GitHub Pages 对
+   woff2 带 Access-Control-Allow-Origin: *），必须写绝对 https 地址：
+   本地预览是 http 页面、iframe 是 https，相对地址会被当混合内容拦掉。 */
+
+@font-face {
+  font-family: "Noto Sans Web";
+  src: url("https://zhichii.github.io/fonts/noto-sans-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Web";
+  src: url("https://zhichii.github.io/fonts/noto-sans-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif Web";
+  src: url("https://zhichii.github.io/fonts/noto-serif-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif Web";
+  src: url("https://zhichii.github.io/fonts/noto-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unifont Web";
+  src: url("https://zhichii.github.io/fonts/unifont-400.woff2?v=18.0.02") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Unifont Upper Web";
+  src: url("https://zhichii.github.io/fonts/unifont-upper-400.woff2?v=18.0.02") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+10000-10FFFF;
+}
+@font-face {
+  font-family: "JetBrains Mono Web";
+  src: url("https://zhichii.github.io/fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}

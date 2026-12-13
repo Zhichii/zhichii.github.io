@@ -1,5 +1,8 @@
 {{- $g := site.Params.giscus -}}
 {{- if and $g.repoId $g.categoryId -}}
+{{- /* 6 份主题 CSS（3 种字体 × 深浅两套配色），见 _partials/giscus-themes.html */ -}}
+{{- $themes := partialCached "giscus-themes.html" "giscus-themes" -}}
+<script id="giscus-themes" type="application/json">{{ $themes | jsonify | safeJS }}</script>
 <div class="giscus"
   id="giscus"
   data-repo="{{ $g.repo }}"
@@ -29,9 +32,7 @@
   data-emit-metadata="{{ $g.emitMetadata }}"
   data-input-position="{{ $g.inputPosition }}"
   data-loading="{{ $g.loading }}"
-  data-lang="{{ $g.lang }}"
-  data-theme-light="{{ $g.themeLight }}"
-  data-theme-dark="{{ $g.themeDark }}"></div>
+  data-lang="{{ $g.lang }}"></div>
 
 <script>
   (() => {
@@ -39,20 +40,30 @@
     if (!box) return;
     const cfg = box.dataset;
 
+    let themes = {};
+    try {
+      const data = document.getElementById('giscus-themes');
+      themes = JSON.parse(data ? data.textContent : '{}') || {};
+    } catch (e) {}
+
     const currentMode = () => {
       const t = document.documentElement.dataset.theme;
       if (t === 'light' || t === 'dark') return t;
       return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     };
-    // 配置里写 "/giscus/light.css" 这类站内路径时，按当前 origin 补成绝对地址
-    const resolveTheme = (value) =>
-      value && value.charAt(0) === '/' ? new URL(value, location.origin).href : value;
+    // 字体档：没有 data-font 就是默认的黑体
+    const currentFont = () => document.documentElement.dataset.font || 'sans';
+
     // giscus 的 iframe 在 https 上，自定义主题也必须是 https：
     // 本地 http 预览时退回官方主题，免得被混合内容规则拦掉后变成没上妆的样子
     const customThemeOK = location.protocol === 'https:';
-    const themeName = (mode) => {
-      if (!customThemeOK) return mode === 'dark' ? 'dark' : 'light';
-      return resolveTheme(mode === 'dark' ? cfg.themeDark : cfg.themeLight);
+
+    // 字体靠换主题 CSS 实现：注释区的字体在 iframe 里，父页面管不到
+    const themeName = (mode, font) => {
+      if (!customThemeOK) return mode;
+      const byMode = themes[mode] || {};
+      const path = byMode[font] || byMode.sans;
+      return path ? new URL(path, location.origin).href : mode;
     };
 
     const script = document.createElement('script');
@@ -73,30 +84,29 @@
       'data-input-position': cfg.inputPosition,
       'data-loading': cfg.loading,
       'data-lang': cfg.lang,
-      'data-theme': themeName(currentMode())
+      'data-theme': themeName(currentMode(), currentFont())
     };
     for (const [key, value] of Object.entries(attrs)) {
       if (value) script.setAttribute(key, value);
     }
 
-    // 站点切换深浅色时，把 iframe 里的 giscus 也跟着切
-    const push = (mode) => {
+    // 换配色或字体档时，把新主题推给 iframe 里的 giscus
+    const push = () => {
       const frame = box.querySelector('iframe.giscus-frame');
-      if (frame && frame.contentWindow) {
-        frame.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: themeName(mode) } } },
-          'https://giscus.app'
-        );
-        return true;
-      }
-      return false;
+      if (!frame || !frame.contentWindow) return false;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: themeName(currentMode(), currentFont()) } } },
+        'https://giscus.app'
+      );
+      return true;
     };
 
-    document.addEventListener('themechange', (event) => push(event.detail));
+    document.addEventListener('themechange', push);
+    document.addEventListener('fontchange', push);
 
     // iframe 可能比这段脚本晚到；到齐之后再对齐一次主题
     const observer = new MutationObserver(() => {
-      if (push(currentMode())) observer.disconnect();
+      if (push()) observer.disconnect();
     });
     observer.observe(box, { childList: true, subtree: true });
 

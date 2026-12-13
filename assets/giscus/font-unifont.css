@@ -1,0 +1,12 @@
+/* 像素：整段（含代码）都走点阵，对应站点 [data-font="unifont"] */
+body,
+.markdown-body,
+.gsc-comment-content,
+.gsc-reply-content,
+pre,
+code,
+kbd,
+samp {
+  font-family: "Unifont Web", "Unifont Upper Web", Unifont, "Unifont Upper",
+    monospace !important;
+}

@@ -1,0 +1,18 @@
+/* 宋体：对应站点 [data-font="serif"] 那一档 */
+body,
+.markdown-body,
+.gsc-comment-content,
+.gsc-reply-content {
+  font-family: "Noto Serif Web", "Unifont Web", "Unifont Upper Web",
+    "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC",
+    "Songti SC", SimSun, serif !important;
+}
+
+pre,
+code,
+kbd,
+samp {
+  font-family: "JetBrains Mono Web", "Noto Serif Web", "Unifont Web",
+    "Unifont Upper Web", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace !important;
+}

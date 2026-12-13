@@ -48,9 +48,8 @@ summaryLength = 80
     inputPosition = "top"
     loading = "lazy"
     lang = "zh-CN"
-    # 自定义主题样式表（static/giscus/ 下），与站点配色和字体一致
-    themeLight = "/giscus/light.css"
-    themeDark = "/giscus/dark.css"
+    # 主题 CSS 在 assets/giscus/ 下生成：3 种字体 × 深浅两套配色，
+    # 由 layouts/_partials/giscus-themes.html 拼接，切字体时 postMessage 换
 
 [markup]
   [markup.goldmark.renderer]

@@ -44,6 +44,21 @@ description: 可选的摘要
 
 页面（不是文章）放 `content/<名字>/index.md`，比如 `content/about/index.md`。
 
+代码块可以带属性：
+
+- ```` ```python {file="test.py"} ```` 会渲染成一张默认折叠的文件卡片：显示语言图标和文件名，
+  右侧有下载按钮，点卡片展开成限高滚动的代码窗口。
+- ```` ```markdown {title="说明"} ```` 会在代码块上方显示说明文字（原有行为）。
+
+正文里想要鼠标悬浮显示提示，可以写成一个带 `hover` 目标的链接，标题位置放 Markdown：
+
+```markdown
+[这段文字](hover "这里写 **Markdown**，还可以放 ![图片](/favicon.png)")
+```
+
+文字会显示成虚线下划线样式，鼠标移上去出现自适应大小的悬浮窗，点击没有反应。
+提示内容要写在一行里（Markdown 链接标题不能跨行）。
+
 ## 目录结构
 
 ```
@@ -64,6 +79,12 @@ static/              原样复制的文件（favicon 等）
 ```
 
 ## 要改的地方
+
+- **顶部公告**：在 `data/announcements.yaml` 里按列表写，每条有唯一的 `id` 和 Markdown 格式的
+  `text`。关闭状态按公告存在 localStorage 里（`announcement-dismissed-<id>=1`），
+  全站所有页面和标签页共享，并监听 `storage` 事件实时同步；多条公告会按顺序一起显示，
+  新公告换一个 `id` 就是一条全新的公告，不受旧公告关闭状态影响。旧版存在 cookie 里的
+  关闭状态会在首次访问时自动迁移过来。
 
 - **评论区**：已接好（giscus，仓库 `Zhichii/zhichii.github.io`，分类 `General`），配置在
   `hugo.toml` 的 `[params.giscus]`。

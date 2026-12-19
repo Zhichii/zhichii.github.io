@@ -37,6 +37,50 @@
     })();
   </script>
 
+  {{ with hugo.Data.announcements -}}
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var prefix = 'announcement-dismissed-';
+      var has = function (id) {
+        var key = prefix + id;
+        try {
+          if (localStorage.getItem(key) === '1') return true;
+        } catch (e) {}
+        // 兼容旧版把关闭状态存在 cookie 里的用户：读到后迁移到 localStorage 并清掉 cookie
+        try {
+          var cookies = document.cookie ? document.cookie.split(';') : [];
+          for (var i = 0; i < cookies.length; i++) {
+            var c = cookies[i].trim();
+            if (c.indexOf(key + '=') === 0 && c.slice(key.length + 1) === '1') {
+              try { localStorage.setItem(key, '1'); } catch (e) {}
+              document.cookie = key + '=; path=/; max-age=0';
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      };
+      {{- range . }}
+      if (has('{{ .id }}')) html.classList.add('ann-dismissed-{{ .id }}');
+      {{- end }}
+
+      // 其它标签页关掉同一条公告时，当前页也跟着隐藏；清掉存储则恢复显示
+      window.addEventListener('storage', function (e) {
+        if (!e.key || e.key.indexOf(prefix) !== 0) return;
+        var id = e.key.slice(prefix.length);
+        if (e.newValue === '1') html.classList.add('ann-dismissed-' + id);
+        else html.classList.remove('ann-dismissed-' + id);
+      });
+    })();
+  </script>
+  <style>
+    {{- range . }}
+    .ann-dismissed-{{ .id }} .announcement[data-announcement="{{ .id }}"] { display: none; }
+    {{- end }}
+  </style>
+  {{- end }}
+
   {{ $css := resources.Get "css/main.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 </head>

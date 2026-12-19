@@ -3,6 +3,7 @@
 {{ partial "head.html" . }}
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
+  {{ partial "announcements.html" . }}
   {{ partial "header.html" . }}
 
   <main id="main" class="wrap">
@@ -116,6 +117,123 @@
         } catch (e) {}
         paint(next);
         document.dispatchEvent(new CustomEvent('fontchange', { detail: next }));
+      });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      document.querySelectorAll('.file-code').forEach((block) => {
+        const btn = block.querySelector('[data-file-code-download]');
+        const code = block.querySelector('.file-code-body code');
+        if (!btn || !code) return;
+        btn.addEventListener('click', (e) => {
+          // 按钮在 summary 里，拦掉默认行为免得顺手把代码块折叠了
+          e.preventDefault();
+          e.stopPropagation();
+          const name = block.getAttribute('data-file-name') || 'code.txt';
+          const url = URL.createObjectURL(
+            new Blob([code.textContent], { type: 'text/plain;charset=utf-8' })
+          );
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const terms = document.querySelectorAll('[data-hover-term]');
+      if (!terms.length) return;
+
+      const pop = document.createElement('div');
+      pop.className = 'hover-pop';
+      pop.id = 'hover-pop';
+      pop.setAttribute('role', 'tooltip');
+      pop.hidden = true;
+      document.body.appendChild(pop);
+
+      let active = null;
+      let hideTimer = 0;
+
+      const place = (term) => {
+        const rect = term.getBoundingClientRect();
+        const margin = 8;
+        const gap = 8;
+        const pr = pop.getBoundingClientRect();
+
+        let left = rect.left + rect.width / 2 - pr.width / 2;
+        left = Math.max(margin, Math.min(left, window.innerWidth - pr.width - margin));
+
+        let top = rect.top - pr.height - gap;
+        if (top < margin) top = rect.bottom + gap;
+        if (top + pr.height > window.innerHeight - margin) {
+          top = Math.max(margin, window.innerHeight - pr.height - margin);
+        }
+
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+      };
+
+      const hide = () => {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+        if (active) active.removeAttribute('aria-describedby');
+        active = null;
+        pop.hidden = true;
+        pop.replaceChildren();
+      };
+
+      const scheduleHide = () => {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hide, 160);
+      };
+
+      const show = (term) => {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+        const tpl = term.querySelector('template.hover-term-content');
+        if (!tpl) return;
+        if (active) active.removeAttribute('aria-describedby');
+        active = term;
+        term.setAttribute('aria-describedby', 'hover-pop');
+        pop.replaceChildren(tpl.content.cloneNode(true));
+        pop.hidden = false;
+        pop.style.visibility = 'hidden';
+        place(term);
+        pop.style.visibility = '';
+      };
+
+      terms.forEach((term) => {
+        term.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'touch') show(term);
+        });
+        term.addEventListener('pointerleave', scheduleHide);
+        term.addEventListener('focus', () => {
+          if (term.matches(':focus-visible')) show(term);
+        });
+        term.addEventListener('blur', () => {
+          if (active === term) scheduleHide();
+        });
+      });
+
+      // 鼠标可以移进悬浮窗里选中/点击里面的链接
+      pop.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('pointerleave', scheduleHide);
+
+      // 页面滚动或窗口变化时跟着词移动
+      const reposition = () => { if (active) place(active); };
+      window.addEventListener('scroll', reposition, true);
+      window.addEventListener('resize', reposition);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hide();
       });
     })();
   </script>

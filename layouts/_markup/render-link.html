@@ -1,0 +1,5 @@
+{{- if eq .Destination "hover" -}}
+<span class="hover-term" data-hover-term tabindex="0">{{ .Text }}<template class="hover-term-content">{{ .Page.RenderString (dict "display" "inline") .Title }}</template></span>
+{{- else -}}
+<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- end -}}

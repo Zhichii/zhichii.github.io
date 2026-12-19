@@ -1,0 +1,34 @@
+{{- with hugo.Data.announcements -}}
+<div class="announcements">
+  {{- range . }}
+  <aside class="announcement" data-announcement="{{ .id }}" aria-label="公告">
+    <div class="wrap announcement-inner">
+      <div class="announcement-text">{{ .text | markdownify }}</div>
+      <button class="announcement-close" type="button" data-announcement-close aria-label="关闭公告">&times;</button>
+    </div>
+  </aside>
+  {{- end }}
+</div>
+<script>
+  (() => {
+    const root = document.documentElement;
+    document.querySelectorAll('.announcement[data-announcement]').forEach((banner) => {
+      const id = banner.dataset.announcement;
+      const btn = banner.querySelector('[data-announcement-close]');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        root.classList.add('ann-dismissed-' + id);
+        try {
+          localStorage.setItem('announcement-dismissed-' + id, '1');
+        } catch (e) {
+          // localStorage 不可用时退回旧版 cookie，head 里的读取逻辑仍认它
+          try {
+            document.cookie =
+              'announcement-dismissed-' + id + '=1; path=/; max-age=31536000; samesite=lax';
+          } catch (e2) {}
+        }
+      });
+    });
+  })();
+</script>
+{{- end -}}

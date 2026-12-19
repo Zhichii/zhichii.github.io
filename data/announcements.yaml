@@ -1,0 +1,7 @@
+# 页面顶部公告。列表里可以有任意多条，按顺序从上到下显示。
+# 每条公告必须有唯一的 id（只能用小写字母、数字和连字符），
+# 关闭状态按 id 存在 cookie 里：announcement-dismissed-<id>=1
+# 所以换一个 id 就等于发布一条全新的公告，旧公告的关闭状态不会影响它。
+- id: deepseek-made
+  # 支持 Markdown
+  text: "本页面由 DeepSeek 制作，内容由人类撰写。[点击查看详情](/blog/hello-hugo/)"

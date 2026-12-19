@@ -1,0 +1,31 @@
+{{- $lang := lower (default "" .lang) -}}
+{{- $file := default "" .file -}}
+{{- $aliases := dict
+  "py" "python" "python3" "python"
+  "js" "javascript" "jsx" "javascript" "node" "javascript" "mjs" "javascript" "cjs" "javascript"
+  "ts" "typescript" "tsx" "typescript"
+  "md" "markdown" "mdx" "markdown"
+  "yml" "yaml"
+  "htm" "html" "html5" "html"
+  "scss" "css" "less" "css" "css3" "css"
+  "sh" "bash" "shell" "bash" "zsh" "bash" "console" "bash"
+  "c++" "cpp" "cxx" "cpp" "cc" "cpp" "hpp" "cpp"
+  "golang" "go"
+  "rs" "rust"
+  "rb" "ruby"
+  "mysql" "sql"
+-}}
+{{- $key := index $aliases $lang -}}
+{{- if or (not $key) (in (slice "text" "plaintext" "txt" "") $lang) -}}
+  {{- $key = "" -}}
+  {{- with $file -}}
+    {{- $ext := strings.TrimPrefix "." (lower (path.Ext .)) -}}
+    {{- $key = index $aliases $ext -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $key -}}{{- $key = $lang -}}{{- end -}}
+{{- with index hugo.Data.lang_icons $key -}}
+<svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="{{ . }}"/></svg>
+{{- else -}}
+<svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L18.5 9H14V4.5zM9.5 12.5 7 15l2.5 2.5 1-1L9 15l1.5-1.5-1-1zm5 0-1 1L15 15l-1.5 1.5 1 1L17 15l-2.5-2.5z"/></svg>
+{{- end -}}

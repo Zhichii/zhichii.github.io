@@ -1,0 +1,25 @@
+{{- $file := .Attributes.file -}}
+{{- if $file -}}
+{{- $hl := transform.HighlightCodeBlock . -}}
+<figure class="file-code" data-file-name="{{ $file }}">
+  <details class="file-code-details">
+    <summary class="file-code-head">
+      <span class="file-code-icon" aria-hidden="true">{{ partial "lang-icon.html" (dict "lang" .Type "file" $file) }}</span>
+      <span class="file-code-name">{{ $file }}</span>
+      <span class="file-code-actions">
+        <span class="file-code-toggle" aria-hidden="true">
+          <span class="file-code-when-closed">展开 <svg viewBox="0 0 24 24" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></span>
+          <span class="file-code-when-open">折叠 <svg viewBox="0 0 24 24" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></svg></span>
+        </span>
+        <button class="file-code-download" type="button" data-file-code-download aria-label="下载 {{ $file }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+          <span>下载</span>
+        </button>
+      </span>
+    </summary>
+    <div class="file-code-body"><pre tabindex="0" class="chroma"><code class="language-{{ .Type }}" data-lang="{{ .Type }}">{{ $hl.Inner }}</code></pre></div>
+  </details>
+</figure>
+{{- else -}}
+{{ (transform.HighlightCodeBlock .).Wrapped }}
+{{- end -}}
